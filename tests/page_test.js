@@ -7,7 +7,7 @@ location.hash="";await wait(50);load(F.data);
 eq(total(),X.open,"default scope open to outsiders");eq(document.querySelectorAll("#chips .chip").length,2,"default scope shown as chips");
 eq(num(tile("mode","Online")),X.open_online,"Online tile");eq(num(tile("mode","In Person")),X.open_person,"In Person tile");eq(num(tile("soon","1")),X.open_soon,"14-day tile");eq(num(tile("access","In-House")),X.inhouse,"In-House tile");
 ok(!$("stale").hidden&&/5 days/.test($("stale").textContent),"stale warning at 5 days");
-eq(document.querySelectorAll("#tb tr").length,50,"first 50 rows drawn");$("more").click();eq(document.querySelectorAll("#tb tr").length,Math.min(100,X.open),"show next");
+eq(document.querySelectorAll("#tb tr").length,15,"first 15 rows drawn");$("more").click();eq(document.querySelectorAll("#tb tr").length,Math.min(65,X.open),"show next");
 /* dropdown: layering, multi-select, counts */
 const pick=(v)=>{const i=[...document.querySelectorAll("#panel input[type=checkbox]")].find(x=>x.value===v);i.checked=!i.checked;i.dispatchEvent(new Event("change",{bubbles:true}));};
 for(const b of document.querySelectorAll(".ms")){b.click();const p=$("panel");b.scrollIntoView({block:"start"});
@@ -57,6 +57,17 @@ eq([...document.querySelectorAll("#hr th")].map(t=>t.textContent).join("|"),"Sta
 ok([...document.querySelectorAll("#tb tr")].every(t=>t.cells.length===8&&t.cells[2].querySelector("a[href*='cpdas.prc.gov.ph'] .p")&&!t.cells[5].querySelector("button")),"program links to CPDAS, venue has no button");
 ok([...document.querySelectorAll("#tb tr")].every(t=>!!t.cells[6].querySelector(".mapb svg")===!/Online/.test(t.cells[5].querySelector(".tag").textContent)),"map icon in its own column, not for online");
 {const r=sorted(rows())[0],c=$("tb").rows[0].cells;ok(c[0].textContent.startsWith(r.start)&&c[1].textContent===r.end,"start and end in separate cells");}
+/* starting next */
+{S.q="";$("q").value="";DIMS.forEach(d=>S[d.k].clear());["Open to All","Public"].forEach(v=>S.access.add(v));changed();
+const w=rows().filter(r=>r.start>TODAY).map(r=>r.start).sort(),a=[...document.querySelectorAll("#next .pc")];ok(a.length===3&&!$("nextw").hidden,"three starting-next cards");ok(a[0].querySelector(".d").textContent.startsWith(nice(w[0],false)),"first card is the earliest start after today");
+ok(a.every(x=>!/In-House/.test(x.textContent)&&/Open to All|Public/.test(x.textContent)),"cards name who can join");
+tile("mode","Online").click();ok([...document.querySelectorAll("#next .tag")].every(t=>t.textContent==="Online"),"cards follow the filters");tile("mode","Online").click();
+const R=DATA[0],keep=DATA;DATA=[1,1.5,3,2,2].map((u,i)=>({...R,title:i<3?"Synth Group":"Synth Solo "+i,units:u,start:addDays(TODAY,i<3?1:2+i),end:addDays(TODAY,400),access:i===4?"In-House":"Public",board:"Synth "+i,hay:(i<3?"synth group":"synth solo"),mode:i===1?"Online":"In Person"}));S.access.clear();renderAll();
+const c=document.querySelector("#next .pc").textContent;ok(/1–3 units, by Board/.test(c)&&/\+ 2 more Boards/.test(c)&&/In Person or Online/.test(c),"grouped card shows the unit range, Boards and formats");eq(document.querySelectorAll("#next .pc").length,2,"In-House stays off the cards unless chosen");ok((document.querySelector("#next .d").textContent.match(/, 20\d\d/g)||[]).length===2,"a range across years shows both years");
+document.querySelector("#next button").click();eq(rows().length,3,"grouped card opens its listings");ok($("nextw").hidden,"cards hide when 3 or fewer listings match");DATA=keep;eq(DATA.filter(r=>!r.title.toLowerCase().split(/\s+/).filter(Boolean).every(w=>r.hay.includes(w))).length,0,"every title finds its own listings");
+document.querySelector('.links [data-go="about"]').click();ok(!location.hash.includes("about"),"page links leave the filters alone");
+location.hash="board=Synth+None&access=Public";await wait(80);eq(total(),0,"a link to a Board with no listings does not widen");ok([...document.querySelectorAll("#chips .chip")].some(c=>/Synth None/.test(c.textContent)),"the unmatched value stays as a chip");$("clear").click();
+S.access.add("Public");S.board.add(DATA.find(r=>r.access==="In-House").board);S.q=DATA.find(r=>r.access==="In-House").no;changed();if($("showin")){$("showin").click();ok(S.access.has("In-House")&&total()>0,"empty state offers In-House");}else ok(false,"empty state offers In-House");$("clear").click();scrollTo(0,0);}
 /* sort */
 const th=k=>document.querySelector('#hr [data-s="'+k+'"] button');th("units").click();th("units").click();eq(document.querySelector('[data-s="units"]').getAttribute("aria-sort"),"descending","sort state");
 /* layout */
@@ -64,7 +75,7 @@ shown=1e4;renderAll();const tb=$("tbl"),tw=tb.parentElement;ok(tb.scrollWidth<=t
 ok([...tb.querySelectorAll("tbody td")].every(t=>t.scrollWidth<=t.clientWidth+1),"no cut cells");
 ok(document.documentElement.scrollWidth<=innerWidth,"no sideways page scroll: "+document.documentElement.scrollWidth+" / "+innerWidth);
 const hs=new Set([...document.querySelectorAll(".fb .ctl")].map(e=>e.offsetHeight));eq([...hs].join(),phone?"44":"40","control heights");
-const sizes=new Set(["11px","12px","12.5px","13.5px","15px","16px","18px","22px","26px","28px"]),odd=[...document.querySelectorAll("#app *")].filter(e=>e.offsetParent&&[...e.childNodes].some(n=>n.nodeType===3&&n.data.trim())).filter(e=>{const c=getComputedStyle(e);return !sizes.has(c.fontSize)||!["400","600"].includes(c.fontWeight)||!/^"?Inter/.test(c.fontFamily);});
+const sizes=new Set(["11px","12px","13px","16px","18px","28px","32px","36px","38px","42px","54px","66px"]),odd=[...document.querySelectorAll("#app *")].filter(e=>e.offsetParent&&[...e.childNodes].some(n=>n.nodeType===3&&n.data.trim())).filter(e=>{const c=getComputedStyle(e);return !sizes.has(c.fontSize)||!["400","600"].includes(c.fontWeight)||!/^"?(Inter|Source Serif)/.test(c.fontFamily);});
 eq(odd.length,0,"type off the scale "+odd.slice(0,3).map(e=>e.tagName+getComputedStyle(e).fontSize+getComputedStyle(e).fontWeight));
 if(innerWidth>=1100){scrollTo(0,1500);await wait(100);const r=document.querySelector(".head").getBoundingClientRect(),t=document.elementFromPoint(r.left+r.width/2,r.bottom-12);ok(r.top===8&&t.closest(".head"),"header pinned on top at "+r.top);}
 if(phone){const sm=[...document.querySelectorAll("#app button,#app input,#tb a")].filter(e=>e.offsetParent&&e.offsetHeight<44);eq(sm.length,0,"touch targets under 44px");}

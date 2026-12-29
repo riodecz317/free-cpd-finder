@@ -11,6 +11,7 @@ Unofficial. Not run by or affiliated with the Professional Regulation Commission
 - Programs on the public [PRC CPDAS list](https://cpdas.prc.gov.ph/public/index.aspx) whose fee is "FREE" or 0 and that have not ended.
 - Filters for Board, who can join, format and start month, plus search. Filters are kept in the address, so a filtered view can be shared.
 - A map pin on every listing that is not online: a Google map of the venue, with Get Directions and Open in Google Maps.
+- The next three programs to start under your filters, with the range of units when a program is accredited for several Boards.
 - Copy to Excel or email, and CSV export.
 
 `index.html` is one self-contained file: save it and it works offline with the list as of that day (maps need the internet).
@@ -41,4 +42,19 @@ python -I crawler/crawl.py --rows 1000
 python -I crawler/embed.py
 ```
 
-The Inter typeface is embedded under the SIL Open Font License 1.1.
+The Inter and Source Serif 4 typefaces are embedded under the SIL Open Font License 1.1.
+
+## Photos
+
+All embedded photos are CC0 or public domain.
+
+| Photo | By | Source |
+|---|---|---|
+| Lecture hall | cogdogblog | https://www.flickr.com/photos/37996646802@N01/6288971 |
+| Classroom | cogdogblog | https://www.flickr.com/photos/37996646802@N01/2568091979 |
+| Makati skyline | Red marquis | https://commons.wikimedia.org/w/index.php?curid=18306427 |
+| Auditorium | w_lemay | https://www.flickr.com/photos/59081381@N03/48955161917 |
+| Meeting room | YellowstoneNPS | https://www.flickr.com/photos/80223459@N05/9396306426 |
+| Laptop and mug | Parker Byrd | https://commons.wikimedia.org/wiki/File:Mobile_developer_at_work_(Unsplash).jpg |
+| Laptop in an office | Bench Accounting | https://commons.wikimedia.org/wiki/File:Man_at_a_laptop_in_an_office_(Unsplash).jpg |
+| Laptop outdoors | Alejandro Escamilla | https://commons.wikimedia.org/wiki/File:Working_on_a_laptop_outdoors_(Unsplash).jpg |
