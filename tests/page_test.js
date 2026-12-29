@@ -30,7 +30,7 @@ tile("soon","1").click();eq(total(),X.open_soon,"14-day tile filters");tile("soo
 $("q").value="formula";$("q").dispatchEvent(new Event("input"));await wait(400);ok(total()<=1&&!document.querySelector("#tb b"),"search works and markup is escaped");$("clear").click();
 /* copy */
 let got=null;Object.defineProperty(navigator,"clipboard",{value:{write:async i=>{got={t:await(await i[0].getType("text/plain")).text(),h:await(await i[0].getType("text/html")).text()};},writeText:async t=>{got={t};}},configurable:true});
-$("copy").click();for(let i=0;i<60&&!got;i++)await wait(50);const L=got.t.split("\n");eq(L.length-1,X.total,"copied rows");eq((got.h.match(/<tr>/g)||[]).length-2,X.total,"HTML rows");ok(!/class=|<style/.test(got.h),"inline styles only");ok(got.t.includes("\t'=Synth"),"formula guard");ok(L.every(l=>l.split("\t").length===13),"13 columns each");
+$("copy").click();for(let i=0;i<60&&!got;i++)await wait(50);const L=got.t.split("\n");eq(L.length-1,X.total,"copied rows");eq((got.h.match(/<tr>/g)||[]).length-2,X.total,"HTML rows");ok(!/class=|<style/.test(got.h),"inline styles only");ok(got.t.includes("\t'=Synth"),"formula guard");ok(L.every(l=>l.split("\t").length===14),"14 columns each");
 /* maps */
 const Q=(v,p,q,k)=>{const m=mapQuery(v,p);ok(m.q===q&&m.kind===k,"map: "+v+" -> "+m.q+" ["+m.kind+"]"+(m.q===q&&m.kind===k?"":" expected "+q+" ["+k+"]"));};
 Q("MAB SYNTH HALL, 4F","Synth Valley Medical Center","Synth Valley Medical Center, Philippines","provider");
@@ -53,10 +53,13 @@ const fr=document.querySelector("#mapbox iframe");ok($("map").open&&(!fr||fr.src
 {const r=$("map").getBoundingClientRect();ok(r.left>=0&&r.right<=innerWidth&&$("map").scrollWidth<=$("map").clientWidth+1,"map dialog fits "+Math.round(r.width)+" in "+innerWidth);if(phone)ok([...$("map").querySelectorAll(".btn")].every(b=>b.offsetHeight>=44),"dialog buttons 44px");}
 $("mapx").click();await wait(50);ok(!$("map").open&&!document.querySelector("#mapbox iframe")&&document.activeElement===mb,"close clears the map and returns focus");$("clear").click();
 /* columns */
-eq([...document.querySelectorAll("#hr th")].map(t=>t.textContent).join("|"),"Start|End|Program and Provider|Board|CPD Units|Format and Venue|Map|Who Can Join","column order");
-ok([...document.querySelectorAll("#tb tr")].every(t=>t.cells.length===8&&t.cells[2].querySelector("a[href*='cpdas.prc.gov.ph'] .p")&&!t.cells[5].querySelector("button")),"program links to CPDAS, venue has no button");
-ok([...document.querySelectorAll("#tb tr")].every(t=>!!t.cells[6].querySelector(".mapb svg")===!/Online/.test(t.cells[5].querySelector(".tag").textContent)),"map icon in its own column, not for online");
-{const r=sorted(rows())[0],c=$("tb").rows[0].cells;ok(c[0].textContent.startsWith(r.start)&&c[1].textContent===r.end,"start and end in separate cells");}
+eq([...document.querySelectorAll("#hr th")].map(t=>t.textContent).join("|"),"Status|Start|End|Program and Provider|Board|CPD Units|Format and Venue|Map|Who Can Join","column order");
+ok([...document.querySelectorAll("#tb tr")].every(t=>t.cells.length===9&&t.cells[3].querySelector("a[href*='cpdas.prc.gov.ph'] .p")&&!t.cells[6].querySelector("button")),"program links to CPDAS, venue has no button");
+ok([...document.querySelectorAll("#tb tr")].every(t=>!!t.cells[7].querySelector(".mapb svg")===!/Online/.test(t.cells[6].querySelector(".tag").textContent)),"map icon in its own column, not for online");
+{const r=sorted(rows())[0],c=$("tb").rows[0].cells;ok(c[1].textContent===r.start&&c[2].textContent===r.end,"start and end in separate cells");}
+/* status label: [start, end] in days from today */
+for(const [a,b,c,l] of [[1,1,"up","Upcoming"],[1,30,"up","Upcoming"],[0,30,"go","Ongoing"],[-5,3,"go","Ongoing"],[-5,2,"end","Ends in 2 Days"],[-5,1,"end","Ends Tomorrow"],[-5,0,"end","Ends Today"],[0,0,"end","Ends Today"],[-9,-1,"end","Ended"]])eq(status({start:addDays(TODAY,a),end:addDays(TODAY,b)}).slice(0,2).join(),c+","+l,"status for "+a+" to "+b);
+ok([...document.querySelectorAll("#tb tr")].every(t=>{const g=t.cells[0].querySelector(".tag"),s=t.cells[1].textContent,e=t.cells[2].textContent,bg=getComputedStyle(g).backgroundColor;return bg===(s>TODAY?"rgb(21, 128, 61)":e>addDays(TODAY,2)?"rgb(245, 158, 11)":"rgb(185, 28, 28)");}),"status colour matches the dates in every row");
 /* starting next */
 {S.q="";$("q").value="";DIMS.forEach(d=>S[d.k].clear());["Open to All","Public"].forEach(v=>S.access.add(v));changed();
 const w=rows().filter(r=>r.start>TODAY).map(r=>r.start).sort(),a=[...document.querySelectorAll("#next .pc")];ok(a.length===3&&!$("nextw").hidden,"three starting-next cards");ok(a[0].querySelector(".d").textContent.startsWith(nice(w[0],false)),"first card is the earliest start after today");

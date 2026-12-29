@@ -134,9 +134,10 @@ tbody tr:hover{background:#FCFAF6}
 .nw{white-space:nowrap}.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .p{font-weight:600}.m{display:block;font-size:12px;color:var(--ink2)}
 th:last-child{white-space:nowrap}#tbl a,#tbl button,.pc a,.pc button{scroll-margin-top:240px}section:focus,#tt:focus{outline:none}
-td.prog{min-width:260px}td.txt{min-width:110px}td.ven{min-width:170px}td.ven .m{overflow-wrap:anywhere;margin-top:4px}
+td.prog{min-width:240px;overflow-wrap:anywhere}td.txt{min-width:110px}td.ven{min-width:170px}td.ven .m{overflow-wrap:anywhere;margin-top:4px}
 .tag{display:inline-block;font-size:11px;line-height:1.5;border:1px solid var(--edge);border-radius:6px;padding:1px 8px;white-space:nowrap}
 .tag.on{border-color:#B7DEC5;background:#EDF8F1;color:#14532D}
+.tag.up{border-color:#15803D;background:#15803D;color:#fff}.tag.go{border-color:#F59E0B;background:#F59E0B;color:#14171F}.tag.end{border-color:#B91C1C;background:#B91C1C;color:#fff}
 .mapb{padding:0;width:36px;height:36px;color:var(--gold2)}
 td.mp,th.mp{text-align:center}td.mp{padding-top:8px}td.none{padding-top:14px;color:var(--ink2)}
 .prog a{display:block;color:inherit;text-decoration:none}.prog a .p{text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:3px}.prog a:hover .p{color:var(--gold2)}.prog a:hover .m{text-decoration:underline}
@@ -181,7 +182,7 @@ td.mp,th.mp{text-align:center}td.mp{padding-top:8px}td.none{padding-top:14px;col
 .hero .ph{width:100%;opacity:.45}.hero .ph::after{background:linear-gradient(90deg,rgba(247,246,244,.8),rgba(247,246,244,.55) 70%,rgba(247,246,244,.2))}.band .ph{width:100%;opacity:.3}
 table,tbody,td{display:block}thead{display:none}tbody tr{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;padding:16px 0;border-bottom:1px solid var(--edge)}tbody tr:last-child{border-bottom:0;padding-bottom:0}
 td,td.num,td.nw,td:first-child{border:0;padding:3px 0;text-align:left;min-width:0!important;white-space:normal}td.empty{text-align:center;padding:24px 0}
-td.prog{order:-1}td.prog,td.ven,td.mp,td.empty{grid-column:1/-1}
+td.prog{order:-1}td.prog,td.st,td.ven,td.mp,td.empty{grid-column:1/-1}
 td[data-l]::before{content:attr(data-l) ": ";color:var(--ink2)}td[data-l] .m{display:inline}td[data-l] .m::before{content:" · "}
 .prog a{min-height:44px}td.mp{display:flex;align-items:center;gap:8px}td.mp.none{display:none}}
 @media(max-width:600px){
@@ -281,8 +282,11 @@ const words=()=>S.q.toLowerCase().split(/\s+/).filter(Boolean);
 /* Rows passing every filter except the dimension named in `skip`. */
 function rows(skip){const w=words();return DATA.filter(r=>DIMS.every(d=>d.k===skip||!S[d.k].size||S[d.k].has(d.f(r)))
  &&(skip==="soon"||!S.soon||(r.start>=TODAY&&r.start<=SOON))&&w.every(x=>r.hay.includes(x)));}
+/* Status: green = not started, orange = running, red = running and ends within 2 days (or ended). */
+const D1=addDays(TODAY,1),D2=addDays(TODAY,2);
+const status=r=>r.end<TODAY?["end","Ended",3]:r.start>TODAY?["up","Upcoming",2]:r.end>D2?["go","Ongoing",1]:["end",r.end===TODAY?"Ends Today":r.end===D1?"Ends Tomorrow":"Ends in 2 Days",0];
 const COLS=[
- {k:"start",l:"Start",v:r=>(r.start<TODAY?"1":"0")+r.start},{k:"end",l:"End",v:r=>r.end},{k:"title",l:"Program and Provider",v:r=>r.title.toLowerCase()},
+ {k:"status",l:"Status",v:r=>status(r)[2]+(status(r)[2]?r.start:r.end)}, {k:"start",l:"Start",v:r=>(r.start<TODAY?"1":"0")+r.start},{k:"end",l:"End",v:r=>r.end},{k:"title",l:"Program and Provider",v:r=>r.title.toLowerCase()},
  {k:"board",l:"Board",v:r=>r.board},{k:"units",l:"CPD Units",v:r=>r.units??-1,num:1},{k:"mode",l:"Format and Venue",v:r=>r.mode+r.venue},{k:"",l:"Map",c:"mp"},
  {k:"access",l:"Who Can Join",v:r=>r.access}];
 function sorted(a){const c=COLS.find(c=>c.k===S.sort);return a.slice().sort((x,y)=>{const p=c.v(x),q=c.v(y);return (p<q?-1:p>q?1:0)*S.dir||(x.start<y.start?-1:x.start>y.start?1:0);});}
@@ -348,7 +352,7 @@ $("chips").onclick=e=>{const b=e.target.closest("button");if(!b)return;const {k,
 $("clear").onclick=()=>{S.q="";$("q").value="";S.soon=false;DIMS.forEach(d=>S[d.k].clear());changed();};
 let timer;$("q").oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>{S.q=$("q").value.trim();changed();},180);};
 const PIN='<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
-const rowHtml=r=>'<tr><td class="nw" data-l="Start">'+r.start+(r.start<TODAY?' <span class="tag">Started</span>':"")+'</td><td class="nw" data-l="End">'+r.end+
+const rowHtml=r=>'<tr><td class="nw st" data-l="Status"><span class="tag '+status(r)[0]+'">'+status(r)[1]+'</span></td><td class="nw" data-l="Start">'+r.start+'</td><td class="nw" data-l="End">'+r.end+
  '</td><td class="prog"><a href="'+esc(CPDAS+r.id)+'" target="_blank" rel="noopener noreferrer" title="Open on CPDAS"><span class="p">'+esc(r.title)+'</span><span class="m">'+esc(r.provider)+'</span></a><span class="m">'+esc(r.no)+'</span></td><td class="txt" data-l="Board">'+esc(r.board)+
  '</td><td class="num" data-l="CPD Units">'+(r.units==null?"–":r.units)+(r.hours?'<span class="m">'+r.hours+" "+(r.hours===1?"hour":"hours")+"</span>":"")+
  '</td><td class="ven"><span class="tag'+(r.mode==="Online"?" on":"")+'">'+esc(r.mode)+'</span><span class="m">'+esc(r.venue||"Venue not shown")+'</span></td>'+(r.map?'<td class="mp" data-l="Map"><button type="button" class="btn mapb" data-no="'+esc(r.no)+'" data-b="'+esc(r.board)+'" aria-haspopup="dialog" title="Show map" aria-label="Show map: '+esc(r.venue||r.provider)+'">'+PIN+'</button>':'<td class="mp none"><span title="Online, no map">–</span>')+'</td><td class="nw" data-l="Who Can Join">'+esc(r.access)+'</td></tr>';
@@ -358,7 +362,7 @@ function renderAll(){const a=sorted(rows());tiles();next();chips();
  const hid=S.access.size&&!S.access.has("In-House")?rows("access").filter(r=>r.access==="In-House").length:0;
  $("tt").textContent="Free Programs"+(S.board.size&&S.board.size<4?" · "+[...S.board].join(", "):"");
  $("cnt").textContent=plural(a.length,"listing")+" ("+plural(new Set(a.map(progKey)).size,"program")+") from "+plural(new Set(a.map(r=>r.provider)).size,"provider")+"."+(hid?" "+plural(hid,"In-House listing")+(hid===1?" is":" are")+" hidden.":"");
- $("tb").innerHTML=a.slice(0,shown).map(rowHtml).join("")||'<tr><td class="empty" colspan="8">'+(DATA.length?"No free programs match these filters. "+(hid?plural(hid,"In-House listing")+(hid===1?" does":" do")+', usually for the provider’s own staff. <button class="lk" type="button" id="showin">Show In-House</button>':"Remove one, or clear them all."):"This copy has no current listings in it. Get the latest copy, or check CPDAS directly.")+"</td></tr>";
+ $("tb").innerHTML=a.slice(0,shown).map(rowHtml).join("")||'<tr><td class="empty" colspan="9">'+(DATA.length?"No free programs match these filters. "+(hid?plural(hid,"In-House listing")+(hid===1?" does":" do")+', usually for the provider’s own staff. <button class="lk" type="button" id="showin">Show In-House</button>':"Remove one, or clear them all."):"This copy has no current listings in it. Get the latest copy, or check CPDAS directly.")+"</td></tr>";
  const left=a.length-shown;$("more").hidden=left<=0;$("more").textContent="Show Next "+Math.min(50,left);$("copy").disabled=$("csv").disabled=!a.length;}
 $("tb").addEventListener("click",e=>{if(e.target.id==="showin"){S.access.add("In-House");changed();$("tt").focus({preventScroll:true});}});
 $("more").onclick=()=>{shown+=50;renderAll();};
@@ -404,15 +408,15 @@ $("mapx").onclick=()=>$("map").close();
 $("map").addEventListener("click",e=>{if(e.target===$("map"))$("map").close();});
 $("map").addEventListener("close",()=>{$("mapbox").textContent="";});
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2400);}
-const HEAD=["Start","End","Program","Provider","Accreditation No.","Board","CPD Units","Hours","Format","Venue","Who Can Join","CPDAS Link","Map Link"];
-const cells=r=>[r.start,r.end,r.title,r.provider,r.no,r.board,r.units??"",r.hours??"",r.mode,r.venue,r.access,CPDAS+r.id,r.map?mapUrl(r.map):""];
+const HEAD=["Status","Start","End","Program","Provider","Accreditation No.","Board","CPD Units","Hours","Format","Venue","Who Can Join","CPDAS Link","Map Link"];
+const cells=r=>[status(r)[1],r.start,r.end,r.title,r.provider,r.no,r.board,r.units??"",r.hours??"",r.mode,r.venue,r.access,CPDAS+r.id,r.map?mapUrl(r.map):""];
 const safe=v=>typeof v==="string"&&/^[=+\-@]/.test(v)?"'"+v:String(v);
 async function putClip(text,html,msg){try{if(html&&window.ClipboardItem)await navigator.clipboard.write([new ClipboardItem({"text/plain":new Blob([text],{type:"text/plain"}),"text/html":new Blob([html],{type:"text/html"})})]);else await navigator.clipboard.writeText(text);toast(msg);}
  catch(e){const y=scrollY,t=document.createElement("textarea");t.value=text;t.style.cssText="position:fixed;opacity:0";document.body.appendChild(t);t.select();const ok=document.execCommand("copy");t.remove();scrollTo(0,y);toast(ok?msg:"Copy was blocked by the browser");}}
 $("copy").onclick=()=>{const a=sorted(rows()),B='border:1px solid #D4D4D8;padding:4px 6px;font:12px Arial;vertical-align:top;';
  const tsv=[HEAD,...a.map(cells)].map(r=>r.map(v=>safe(v).replace(/[\t\r\n]+/g," ")).join("\t")).join("\n");
- const htm='<table style="border-collapse:collapse"><tr><td colspan="13" style="'+B+'font-weight:bold">'+esc($("tt").textContent)+" (as of "+esc(UPDATED.slice(0,10))+")</td></tr><tr>"+HEAD.map(h=>'<th style="'+B+'background:#F5ECDB;text-align:left">'+h+"</th>").join("")+"</tr>"+
- a.map((r,i)=>"<tr>"+cells(r).map((v,j)=>'<td style="'+B+(j===6||j===7?"text-align:right;":"")+(i%2?"background:#FAFAFA":"")+'">'+(j>10&&v?'<a href="'+esc(v)+'">Open</a>':esc(safe(v)))+"</td>").join("")+"</tr>").join("")+"</table>";
+ const htm='<table style="border-collapse:collapse"><tr><td colspan="14" style="'+B+'font-weight:bold">'+esc($("tt").textContent)+" (as of "+esc(UPDATED.slice(0,10))+")</td></tr><tr>"+HEAD.map(h=>'<th style="'+B+'background:#F5ECDB;text-align:left">'+h+"</th>").join("")+"</tr>"+
+ a.map((r,i)=>"<tr>"+cells(r).map((v,j)=>'<td style="'+B+(j===7||j===8?"text-align:right;":"")+(i%2?"background:#FAFAFA":"")+'">'+(j>11&&v?'<a href="'+esc(v)+'">Open</a>':esc(safe(v)))+"</td>").join("")+"</tr>").join("")+"</table>";
  putClip(tsv,htm,"Copied "+plural(a.length,"row"));};
 $("csv").onclick=()=>{const a=sorted(rows()),t="\ufeff"+[HEAD,...a.map(cells)].map(r=>r.map(v=>'"'+safe(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");
  const l=document.createElement("a");l.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));l.download="free-cpd-programs-"+TODAY+".csv";l.click();setTimeout(()=>URL.revokeObjectURL(l.href),5e3);toast("Exported "+plural(a.length,"row"));};

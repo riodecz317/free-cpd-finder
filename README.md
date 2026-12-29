@@ -10,6 +10,7 @@ Unofficial. Not run by or affiliated with the Professional Regulation Commission
 
 - Programs on the public [PRC CPDAS list](https://cpdas.prc.gov.ph/public/index.aspx) whose fee is "FREE" or 0 and that have not ended.
 - Filters for Board, who can join, format and start month, plus search. Filters are kept in the address, so a filtered view can be shared.
+- A Status label on every listing: green Upcoming, orange Ongoing, red when it ends within 2 days.
 - A map pin on every listing that is not online: a Google map of the venue, with Get Directions and Open in Google Maps.
 - The next three programs to start under your filters, with the range of units when a program is accredited for several Boards.
 - Copy to Excel or email, and CSV export.
@@ -58,3 +59,9 @@ All embedded photos are CC0 or public domain.
 | Laptop and mug | Parker Byrd | https://commons.wikimedia.org/wiki/File:Mobile_developer_at_work_(Unsplash).jpg |
 | Laptop in an office | Bench Accounting | https://commons.wikimedia.org/wiki/File:Man_at_a_laptop_in_an_office_(Unsplash).jpg |
 | Laptop outdoors | Alejandro Escamilla | https://commons.wikimedia.org/wiki/File:Working_on_a_laptop_outdoors_(Unsplash).jpg |
+
+## Poster and Video Ad
+
+In `promo/`: a 30-second ad (MP4) and a poster (PNG and A3 PDF). Counts in them are as of December 29, 2026.
+
+Ad music: "Carefree" by Kevin MacLeod (incompetech.com), licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Skyline photo: Red marquis, CC0. The map in the ad is an illustration.
