@@ -1,0 +1,9 @@
+backups/
+__pycache__/
+program-profile.md
+DATA_MAPPING.md
+.claude/
+.env
+icons/webicon_check.png
+*.xlsx
+*.csv

@@ -1,0 +1,48 @@
+window.addEventListener("load",()=>setTimeout(async()=>{
+const out=[],ok=(c,m)=>out.push((c?"PASS ":"FAIL ")+m),eq=(a,b,m)=>ok(a===b,m+": "+a+" vs "+b),wait=ms=>new Promise(r=>setTimeout(r,ms)),errs=[];addEventListener("error",e=>errs.push(e.message));
+try{
+const F=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(FILES.CUR),c=>c.charCodeAt(0)))),X=F.exp,phone=innerWidth<=600;
+const tile=(k,v)=>document.querySelector('#tiles [data-k="'+k+'"][data-v="'+v+'"]'),num=e=>+e.querySelector(".n").textContent.replace(/,/g,""),total=()=>num(document.querySelector("#tiles .tile"));
+location.hash="";await wait(50);load(F.data);
+eq(total(),X.open,"default scope open to outsiders");eq(document.querySelectorAll("#chips .chip").length,2,"default scope shown as chips");
+eq(num(tile("mode","Online")),X.open_online,"Online tile");eq(num(tile("mode","In Person")),X.open_person,"In Person tile");eq(num(tile("soon","1")),X.open_soon,"14-day tile");eq(num(tile("access","In-House")),X.inhouse,"In-House tile");
+ok(!$("stale").hidden&&/5 days/.test($("stale").textContent),"stale warning at 5 days");
+eq(document.querySelectorAll("#tb tr").length,50,"first 50 rows drawn");$("more").click();eq(document.querySelectorAll("#tb tr").length,Math.min(100,X.open),"show next");
+/* dropdown: layering, multi-select, counts */
+const pick=(v)=>{const i=[...document.querySelectorAll("#panel input[type=checkbox]")].find(x=>x.value===v);i.checked=!i.checked;i.dispatchEvent(new Event("change",{bubbles:true}));};
+for(const b of document.querySelectorAll(".ms")){b.click();const p=$("panel");b.scrollIntoView({block:"start"});
+ const bad=[...p.querySelectorAll("label")].filter(l=>{const r=l.getBoundingClientRect(),q=p.getBoundingClientRect();if(r.bottom>Math.min(q.bottom,innerHeight)||r.top<q.top)return false;const t=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !(t&&p.contains(t));});
+ eq(bad.length,0,"covered options in "+b.dataset.k);const r=p.getBoundingClientRect();ok(r.left>=0&&r.right<=innerWidth,"panel inside the page: "+b.dataset.k);b.click();}
+scrollTo(0,0);
+const h0=document.querySelector(".fb").offsetHeight,bb=document.querySelector('.ms[data-k="board"]'),w0=bb.offsetWidth;bb.click();pick("Nursing");
+eq(total(),X.nursing,"Board = Nursing");eq(num(tile("mode","Online")),X.nursing_online,"Online tile follows Board");ok(!$("panel").hidden,"panel stays open");pick("Accountancy");eq(total(),X.two,"two Boards are OR");
+eq(document.querySelector(".fb").offsetHeight,h0,"filter bar height steady");eq(bb.offsetWidth,w0,"field width steady");eq(bb.textContent,"2 Selected","pill text");
+document.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape"}));ok($("panel").hidden&&document.activeElement===bb,"Esc closes and returns focus");
+[...document.querySelectorAll("#chips .chip")].find(c=>/Accountancy/.test(c.textContent)).click();eq(total(),X.nursing,"chip removes one value");
+/* share link round trip */
+const h=location.hash;$("clear").click();eq(total(),X.total,"Clear Filters shows all, ended one dropped");ok($("clear").disabled,"Clear disabled when nothing is on");location.hash=h;await wait(80);eq(total(),X.nursing,"link restores filters");
+$("clear").click();DIMS[1]&&["Open to All","Public"].forEach(v=>S.access.add(v));changed();
+/* tiles toggle, cross-filter */
+const p0=num(tile("mode","In Person"));tile("mode","Online").click();eq(total(),X.open_online,"Online tile filters");eq(num(tile("mode","In Person")),p0,"sibling tile unchanged");eq(tile("mode","Online").getAttribute("aria-pressed"),"true","tile pressed");
+bb.click();eq(+[...document.querySelectorAll("#panel label")].find(l=>/Accountancy/.test(l.textContent)).querySelector(".c").textContent,X.online_acct_option,"option count follows other filters");bb.click();tile("mode","Online").click();
+tile("soon","1").click();eq(total(),X.open_soon,"14-day tile filters");tile("soon","1").click();
+/* search + escaping */
+$("q").value="formula";$("q").dispatchEvent(new Event("input"));await wait(400);ok(total()<=1&&!document.querySelector("#tb b"),"search works and markup is escaped");$("clear").click();
+/* copy */
+let got=null;Object.defineProperty(navigator,"clipboard",{value:{write:async i=>{got={t:await(await i[0].getType("text/plain")).text(),h:await(await i[0].getType("text/html")).text()};},writeText:async t=>{got={t};}},configurable:true});
+$("copy").click();for(let i=0;i<60&&!got;i++)await wait(50);const L=got.t.split("\n");eq(L.length-1,X.total,"copied rows");eq((got.h.match(/<tr>/g)||[]).length-2,X.total,"HTML rows");ok(!/class=|<style/.test(got.h),"inline styles only");ok(got.t.includes("\t'=Synth"),"formula guard");ok(L.every(l=>l.split("\t").length===12),"12 columns each");
+/* sort */
+const th=k=>document.querySelector('#hr [data-s="'+k+'"] button');th("units").click();th("units").click();eq(document.querySelector('[data-s="units"]').getAttribute("aria-sort"),"descending","sort state");
+/* layout */
+shown=1e4;renderAll();const tb=$("tbl"),tw=tb.parentElement;ok(tb.scrollWidth<=tw.clientWidth+1,"table fits: "+tb.scrollWidth+" in "+tw.clientWidth);
+ok([...tb.querySelectorAll("tbody td")].every(t=>t.scrollWidth<=t.clientWidth+1),"no cut cells");
+ok(document.documentElement.scrollWidth<=innerWidth,"no sideways page scroll: "+document.documentElement.scrollWidth+" / "+innerWidth);
+const hs=new Set([...document.querySelectorAll(".fb .ctl")].map(e=>e.offsetHeight));eq([...hs].join(),phone?"44":"40","control heights");
+const sizes=new Set(["11px","12px","12.5px","13.5px","15px","16px","18px","22px","26px","28px"]),odd=[...document.querySelectorAll("#app *")].filter(e=>e.offsetParent&&[...e.childNodes].some(n=>n.nodeType===3&&n.data.trim())).filter(e=>{const c=getComputedStyle(e);return !sizes.has(c.fontSize)||!["400","600"].includes(c.fontWeight)||!/^"?Inter/.test(c.fontFamily);});
+eq(odd.length,0,"type off the scale "+odd.slice(0,3).map(e=>e.tagName+getComputedStyle(e).fontSize+getComputedStyle(e).fontWeight));
+if(innerWidth>=1100){scrollTo(0,1500);await wait(100);const r=document.querySelector(".head").getBoundingClientRect(),t=document.elementFromPoint(r.left+r.width/2,r.bottom-12);ok(r.top===8&&t.closest(".head"),"header pinned on top at "+r.top);}
+if(phone){const sm=[...document.querySelectorAll("#app button,#app input,#tb a")].filter(e=>e.offsetParent&&e.offsetHeight<44);eq(sm.length,0,"touch targets under 44px");}
+$("q").value="zzzz";$("q").dispatchEvent(new Event("input"));await wait(400);ok(/No free programs/.test($("tb").textContent)&&$("copy").disabled,"empty state");
+ok(!errs.length,"no page errors "+errs.join("|"));
+}catch(e){out.push("ERROR "+e.message+"\n"+e.stack);}
+document.getElementById("TESTOUT").textContent=out.join("\n");},300));
