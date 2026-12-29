@@ -62,6 +62,6 @@ All embedded photos are CC0 or public domain.
 
 ## Poster and Video Ad
 
-In `promo/`: a 30-second ad (MP4) and a poster (PNG and A3 PDF). Counts in them are as of December 29, 2026.
+In `promo/`: a 30-second ad (MP4) and a poster (PNG and A3 PDF). Programs shown in them are examples and may have ended.
 
 Ad music: "Carefree" by Kevin MacLeod (incompetech.com), licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Skyline photo: Red marquis, CC0. The map in the ad is an illustration.
