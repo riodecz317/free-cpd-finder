@@ -30,7 +30,7 @@ tile("soon","1").click();eq(total(),X.open_soon,"14-day tile filters");tile("soo
 $("q").value="formula";$("q").dispatchEvent(new Event("input"));await wait(400);ok(total()<=1&&!document.querySelector("#tb b"),"search works and markup is escaped");$("clear").click();
 /* copy */
 let got=null;Object.defineProperty(navigator,"clipboard",{value:{write:async i=>{got={t:await(await i[0].getType("text/plain")).text(),h:await(await i[0].getType("text/html")).text()};},writeText:async t=>{got={t};}},configurable:true});
-$("copy").click();for(let i=0;i<60&&!got;i++)await wait(50);const L=got.t.split("\n");eq(L.length-1,X.total,"copied rows");eq((got.h.match(/<tr>/g)||[]).length-2,X.total,"HTML rows");ok(!/class=|<style/.test(got.h),"inline styles only");ok(got.t.includes("\t'=Synth"),"formula guard");ok(L.every(l=>l.split("\t").length===14),"14 columns each");
+$("copy").click();for(let i=0;i<400&&!got;i++)await wait(50);const L=got.t.split("\n");eq(L.length-1,X.total,"copied rows");eq((got.h.match(/<tr>/g)||[]).length-2,X.total,"HTML rows");ok(!/class=|<style/.test(got.h),"inline styles only");ok(got.t.includes("\t'=Synth"),"formula guard");ok(L.every(l=>l.split("\t").length===15),"15 columns each");
 /* maps */
 const Q=(v,p,q,k)=>{const m=mapQuery(v,p);ok(m.q===q&&m.kind===k,"map: "+v+" -> "+m.q+" ["+m.kind+"]"+(m.q===q&&m.kind===k?"":" expected "+q+" ["+k+"]"));};
 Q("MAB SYNTH HALL, 4F","Synth Valley Medical Center","Synth Valley Medical Center, Philippines","provider");
@@ -83,6 +83,21 @@ eq(odd.length,0,"type off the scale "+odd.slice(0,3).map(e=>e.tagName+getCompute
 if(innerWidth>=1100){scrollTo(0,1500);await wait(100);const r=document.querySelector(".head").getBoundingClientRect(),t=document.elementFromPoint(r.left+r.width/2,r.bottom-12);ok(r.top===8&&t.closest(".head"),"header pinned on top at "+r.top);}
 if(phone){const sm=[...document.querySelectorAll("#app button,#app input,#tb a")].filter(e=>e.offsetParent&&e.offsetHeight<44);eq(sm.length,0,"touch targets under 44px");}
 $("q").value="zzzz";$("q").dispatchEvent(new Event("input"));await wait(400);ok(/No free programs/.test($("tb").textContent)&&$("copy").disabled,"empty state");
+/* DOH badges */
+for(const [n,w] of [["Department of Health - Central Office","DOH"],["DOH CHD Synth Program","DOH"],["Cagayan Valley Center for Health Development","DOH"],["LAS PIÑAS GENERAL HOSPITAL AND SATELLITE TRAUMA CENTER","DOH Hospital"],["Nursing Service, Dr. Jose N. Rodriguez Memorial Hospital & Sanitarium","DOH Hospital"],["REGION 1 MEDICAL CENTER NURSING SERVICE DIVISION","DOH Hospital"],["Philippine Heart Center - Division of Nursing","DOH Hospital"],["Ospital ng Palawan","DOH Hospital"],["Philippine Heart Association (PHA), Inc.","Other Providers"],["Rizal Medical Center Alumni Foundation, Inc.","Other Providers"],["Iloilo Provincial Health Office","Other Providers"],["Philippine General Hospital - Nursing","Other Providers"],["Synth City Health Department","Other Providers"]])eq(runBy(n),w,"run by: "+n);
+{const keep=DATA;$("clear").click();S.access.clear();DATA=keep.map((r,i)=>({...r,run:["DOH","DOH Hospital","Other Providers"][i%3]}));for(const v of ["DOH","DOH Hospital"]){S.run.clear();S.run.add(v);changed();shown=1e4;renderAll();const n=DATA.filter(r=>r.run===v).length,t=[...document.querySelectorAll("#tb tr")];
+eq(total(),n,"filter "+v);ok(t.length===n&&t.every(x=>x.querySelector(".doh").textContent===v&&!!x.querySelector(".doh svg")===(v==="DOH Hospital")),"badge on every "+v+" row");ok(new RegExp("Run By: "+v+" ×").test([...document.querySelectorAll("#chips .chip")].map(c=>c.textContent).join("|"))&&location.hash.includes("run="),"chip and link for "+v);}
+S.run.clear();S.run.add("Other Providers");changed();eq(document.querySelectorAll("#tb .doh").length,0,"no badge on other providers");DATA=keep;$("clear").click();}
+/* visit counter */
+eq(GC,"","nothing is counted away from the live site");
+$("clear").click();shown=15;renderAll();ok(!!document.querySelector("#tb .prog a")&&!!document.querySelector(".mapb"),"rows ready for the counter checks");
+{const sent=[],nb=navigator.sendBeacon,top0=self===top;navigator.sendBeacon=u=>{sent.push(u);return true;};const hold=e=>{if(e.target.closest("a"))e.preventDefault();};document.addEventListener("click",hold);
+const say=(n)=>sent.length?new URL(sent[sent.length-1]).searchParams.get("p"):"";document.querySelector("#tb .prog a").click();eq(sent.length,0,"no request while switched off");
+GC="https:\/\/counter.invalid/count";S.q="secret words";if(top0){count();const u=new URL(sent[0]).searchParams;eq(u.get("p"),location.pathname,"visit path");ok(!/secret|Nursing|access=/.test(sent[0]),"no search text or filters sent");S.q="";renderAll();
+for(const [q,n] of [["#tb .prog a","open-program"],[".mapb","map-pin"],["#mapd","get-directions"],["#mapo","open-google-maps"]]){sent.length=0;document.querySelector(q).click();eq(sent.length+" "+say(),"1 "+n,"click counted once");}$("map").close();
+sent.length=0;try{localStorage.setItem("skipgc","t");count();eq(sent.length,0,"own visits can be switched off");}finally{localStorage.removeItem("skipgc");}}
+else{count();eq(sent.length,0,"framed copies are not counted");}
+S.q="";GC="";navigator.sendBeacon=nb;document.removeEventListener("click",hold);}
 ok(!errs.length,"no page errors "+errs.join("|"));
 }catch(e){out.push("ERROR "+e.message+"\n"+e.stack);}
 document.getElementById("TESTOUT").textContent=out.join("\n");},300));
