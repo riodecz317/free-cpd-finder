@@ -10,9 +10,10 @@ Unofficial. Not run by or affiliated with the Professional Regulation Commission
 
 - Programs on the public [PRC CPDAS list](https://cpdas.prc.gov.ph/public/index.aspx) whose fee is "FREE" or 0 and that have not ended.
 - Filters for Board, who can join, format and start month, plus search. Filters are kept in the address, so a filtered view can be shared.
+- A map pin on every listing that is not online: a Google map of the venue, with Get Directions and Open in Google Maps.
 - Copy to Excel or email, and CSV export.
 
-`index.html` is one self-contained file: save it and it works offline with the list as of that day.
+`index.html` is one self-contained file: save it and it works offline with the list as of that day (maps need the internet).
 
 ## How It Stays Current
 
@@ -28,6 +29,7 @@ If CPDAS can't be read, the previous list stays up and the page warns once it is
 
 - CPDAS program pages often show a blank fee for programs its main list marks "FREE".
 - Online or in person is worked out from the venue text.
+- Map pins come from searching Google Maps for the venue text, so they can be wrong. If a listing names only a room, the map shows the provider; if it names only a city, the map shows the area. Google receives the search only when someone opens a map.
 - Programs filed long ago, or changed or cancelled after filing, can be missed.
 
 ## Run It Yourself

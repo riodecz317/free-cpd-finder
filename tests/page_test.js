@@ -30,7 +30,33 @@ tile("soon","1").click();eq(total(),X.open_soon,"14-day tile filters");tile("soo
 $("q").value="formula";$("q").dispatchEvent(new Event("input"));await wait(400);ok(total()<=1&&!document.querySelector("#tb b"),"search works and markup is escaped");$("clear").click();
 /* copy */
 let got=null;Object.defineProperty(navigator,"clipboard",{value:{write:async i=>{got={t:await(await i[0].getType("text/plain")).text(),h:await(await i[0].getType("text/html")).text()};},writeText:async t=>{got={t};}},configurable:true});
-$("copy").click();for(let i=0;i<60&&!got;i++)await wait(50);const L=got.t.split("\n");eq(L.length-1,X.total,"copied rows");eq((got.h.match(/<tr>/g)||[]).length-2,X.total,"HTML rows");ok(!/class=|<style/.test(got.h),"inline styles only");ok(got.t.includes("\t'=Synth"),"formula guard");ok(L.every(l=>l.split("\t").length===12),"12 columns each");
+$("copy").click();for(let i=0;i<60&&!got;i++)await wait(50);const L=got.t.split("\n");eq(L.length-1,X.total,"copied rows");eq((got.h.match(/<tr>/g)||[]).length-2,X.total,"HTML rows");ok(!/class=|<style/.test(got.h),"inline styles only");ok(got.t.includes("\t'=Synth"),"formula guard");ok(L.every(l=>l.split("\t").length===13),"13 columns each");
+/* maps */
+const Q=(v,p,q,k)=>{const m=mapQuery(v,p);ok(m.q===q&&m.kind===k,"map: "+v+" -> "+m.q+" ["+m.kind+"]"+(m.q===q&&m.kind===k?"":" expected "+q+" ["+k+"]"));};
+Q("MAB SYNTH HALL, 4F","Synth Valley Medical Center","Synth Valley Medical Center, Philippines","provider");
+Q("SB HALL,4TH FLOOR, SYNTH HOSPITAL","SYNTH HOSPITAL","SYNTH HOSPITAL, Philippines","venue");
+Q("AMPHITHEATER","SYNTH REGIONAL MEDICAL CENTER MIDWIFERY TRAINING","SYNTH REGIONAL MEDICAL CENTER, Philippines","provider");
+Q("Nursing Skills Laboratory","Synth General Hospital - Division of Nursing Education and Training (DNET), Nursing Services","Synth General Hospital, Philippines","provider");
+Q("Rudes Elementary School","DEPARTMENT OF EDUCATION-DIVISION OF SARANGANI","Rudes Elementary School, SARANGANI, Philippines","venue");
+Q("Magdum National High School","SCHOOLS DIVISION OFFICE OF TAGUM CITY","Magdum National High School, TAGUM CITY, Philippines","venue");
+Q("Porot Elementary School Porot, Pandan, Catanduanes","DepEd-SDO Catanduanes","Porot Elementary School Porot, Pandan, Catanduanes, Philippines","venue");
+Q("Research Institute for Tropical Medicine Training Room","Research Institute for Tropical Medicine","Research Institute for Tropical Medicine, Philippines","venue");
+Q("Polomolok, South Cotabato","Synth Commission","Polomolok, South Cotabato, Philippines","area");Q("SURIGAO CITY","Synth Program","SURIGAO CITY, Philippines","area");
+Q("SYNTH HOTEL, Beijing, China","Synth Co.","SYNTH HOTEL, Beijing, China","venue");
+Q("Synth Holdings Inc. (40/F Synth Tower ADB Avenue, Pasig City)","Synth & Co.","Synth Holdings Inc., Synth Tower ADB Avenue, Pasig City, Philippines","venue");
+Q("Grade 2 Classroom, Synth Integrated School","DEPARTMENT OF EDUCATION-DIVISION OF SARANGANI","Synth Integrated School, SARANGANI, Philippines","venue");
+Q("Training Room","Synth, Valencia & Co.","Synth, Valencia & Co., Philippines","provider");Q("To be Announced","Synth Memorial Hospital","Synth Memorial Hospital, Philippines","provider");
+Q("B13 HQ Ad Dhubat , Riyadh, KSA","Synth Institute","B13 HQ Ad Dhubat, Riyadh, KSA","area");
+eq(DATA.filter(r=>r.mode==="Online"&&r.map).length,0,"no map for online programs");eq(document.querySelectorAll("#tb iframe,#mapbox iframe").length,0,"nothing loaded from Google before a click");
+S.mode.add("In Person");changed();const mb=document.querySelector(".mapb");eq(document.querySelectorAll(".mapb").length,document.querySelectorAll("#tb tr").length,"every in-person row has a map button");mb.focus();mb.click();
+const fr=document.querySelector("#mapbox iframe");ok($("map").open&&(!fr||fr.src.startsWith("https:\/\/www.google.com/maps?q=Synth")),"map opens");ok($("mapd").href.includes("/dir/?api=1&destination=Synth")&&$("mapo").href.includes("/search/?api=1&query=Synth"),"direction and map links");
+{const r=$("map").getBoundingClientRect();ok(r.left>=0&&r.right<=innerWidth&&$("map").scrollWidth<=$("map").clientWidth+1,"map dialog fits "+Math.round(r.width)+" in "+innerWidth);if(phone)ok([...$("map").querySelectorAll(".btn")].every(b=>b.offsetHeight>=44),"dialog buttons 44px");}
+$("mapx").click();await wait(50);ok(!$("map").open&&!document.querySelector("#mapbox iframe")&&document.activeElement===mb,"close clears the map and returns focus");$("clear").click();
+/* columns */
+eq([...document.querySelectorAll("#hr th")].map(t=>t.textContent).join("|"),"Start|End|Program and Provider|Board|CPD Units|Format and Venue|Map|Who Can Join","column order");
+ok([...document.querySelectorAll("#tb tr")].every(t=>t.cells.length===8&&t.cells[2].querySelector("a[href*='cpdas.prc.gov.ph'] .p")&&!t.cells[5].querySelector("button")),"program links to CPDAS, venue has no button");
+ok([...document.querySelectorAll("#tb tr")].every(t=>!!t.cells[6].querySelector(".mapb svg")===!/Online/.test(t.cells[5].querySelector(".tag").textContent)),"map icon in its own column, not for online");
+{const r=sorted(rows())[0],c=$("tb").rows[0].cells;ok(c[0].textContent.startsWith(r.start)&&c[1].textContent===r.end,"start and end in separate cells");}
 /* sort */
 const th=k=>document.querySelector('#hr [data-s="'+k+'"] button');th("units").click();th("units").click();eq(document.querySelector('[data-s="units"]').getAttribute("aria-sort"),"descending","sort state");
 /* layout */
