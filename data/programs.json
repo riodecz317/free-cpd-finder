@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-29T22:59+08:00",
+"updated": "2026-12-30T09:51+08:00",
 "deepest": 10000,
 "programs": [
 {
@@ -2537,20 +2537,6 @@
 "mode": "In Person"
 },
 {
-"no": "PTR-2024-488-16241",
-"title": "Revised Grade 6, 9 & 10 Curriculum Training Program: Strengthening the Alignment of Classroom and National Assessments for Improved Teaching and Learning",
-"provider": "Schools Division of Digos City",
-"board": "Professional Teachers",
-"units": 15.0,
-"hours": 25.7,
-"start": "2026-12-21",
-"end": "2026-12-29",
-"access": "Open to All",
-"id": "sy6BTFDkFGV7nHL9XYTnlQ%3d%3d",
-"venue": "Crisbelle Crown Center, Digos City",
-"mode": "In Person"
-},
-{
 "no": "PTR-2024-524-16247",
 "title": "Rang-ayan Elementary School 2026-2027 School Base In-Service Training for Teachers",
 "provider": "Schools Division of the City of Ilagan",
@@ -2621,20 +2607,6 @@
 "mode": "In Person"
 },
 {
-"no": "PTR-2024-497-16304",
-"title": "Guardians of Tomorrow: Empowering Educators in the implementation of D.O 40 s. 2012 or the Child Protection Policy",
-"provider": "Department of Education - Schools Division of Northern Samar",
-"board": "Professional Teachers",
-"units": 10.0,
-"hours": 16.0,
-"start": "2026-12-28",
-"end": "2026-12-29",
-"access": "In-House",
-"id": "Io9i%2f1LlHxqcMpML0N2%2fjA%3d%3d",
-"venue": "Anito National High School Conference Area, Anito, Gamay, Northern Samar",
-"mode": "In Person"
-},
-{
 "no": "PTR-2024-502-16629",
 "title": "2026 DIVISION TRAINING ON EARLY LANGUAGE LITERACY AND NUMERACY (ELLN) FOCUSED ON SCIENCE READING AND EARLY NUMERACY",
 "provider": "Department of Education-Division of Davao del Norte",
@@ -2677,20 +2649,6 @@
 "mode": "In Person"
 },
 {
-"no": "PTR-2026-782-16627",
-"title": "CLUSTERED TRAINING OF TEACHERS ON THE MICROSOFT PRODUCTIVITY TOOLS FOR DEPED COMPUTERIZATION PROGRAM ADOPTION (ELC PACKAGE RECIPIENTS)",
-"provider": "Department of Education – Schools Division of Romblon",
-"board": "Professional Teachers",
-"units": 8.0,
-"hours": 16.0,
-"start": "2026-12-28",
-"end": "2026-12-29",
-"access": "In-House",
-"id": "svH3DuUG0WfaM4Oubxftrg%3d%3d",
-"venue": "Looc District Office",
-"mode": "In Person"
-},
-{
 "no": "AGR-2021-030-2732",
 "title": "EXPANDED BASIC AGRICULTURAL EXTENSION COURSE (Batch 4)",
 "provider": "AGRICULTURAL TRAINING INSTITUTE- REGIONAL TRAINING CENTER X",
@@ -2717,62 +2675,6 @@
 "id": "Z5XSSGlmQnRh%2bHQCsnzmpQ%3d%3d",
 "venue": "Cagayan de Oro City",
 "mode": "In Person"
-},
-{
-"no": "MED-2020-171-13902",
-"title": "SMALL STEPS, BIG FUTURES: Building Vaccine Confidence for a Brighter Tomorrow",
-"provider": "Docquity Philippines Corp",
-"board": "Medicine",
-"units": 1.0,
-"hours": 1.0,
-"start": "2026-12-29",
-"end": "2026-12-29",
-"access": "Open to All",
-"id": "DkQLBf4DUcMjXgS2zwVa8g%3d%3d",
-"venue": "Docquity Online Platform",
-"mode": "Online"
-},
-{
-"no": "MED-2020-171-13903",
-"title": "Allergy Expert's Clinic: The Optimal and Evidence-Based Management of Cow's Milk Allergy in the Philippines",
-"provider": "Docquity Philippines Corp",
-"board": "Medicine",
-"units": 1.0,
-"hours": 1.0,
-"start": "2026-12-29",
-"end": "2026-12-29",
-"access": "Open to All",
-"id": "e7xy9CcwnmA0UDHDuQki1Q%3d%3d",
-"venue": "Docquity Online Platform",
-"mode": "Online"
-},
-{
-"no": "MEE-2012-001-1183",
-"title": "Technical Advancement and Professional Competency Seminar",
-"provider": "Philippine Society of Mechanical Engineers Inc. (PSME)",
-"board": "Mechanical Engineering",
-"units": 1.0,
-"hours": 5.0,
-"start": "2026-12-29",
-"end": "2026-12-29",
-"access": "Open to All",
-"id": "i13AOcUq9%2bmhykUrqTc%2bgQ%3d%3d",
-"venue": "Conference Hall of Alpine Motors Corp. Governor’s Drive, Carmona, Cavite",
-"mode": "In Person"
-},
-{
-"no": "NRS-2019-330-15421",
-"title": "Innovative Approaches to Diabetes Prevention and Control: Strengthening Health Promotion and Community Engagement",
-"provider": "Health Futures Foundation, Inc.",
-"board": "Nursing",
-"units": 2.75,
-"hours": 3.0,
-"start": "2026-12-29",
-"end": "2026-12-29",
-"access": "Public",
-"id": "VVqUAnG2Zfp%2fg4Io23z07Q%3d%3d",
-"venue": "Zoom Webinar",
-"mode": "Online"
 },
 {
 "no": "PTR-2024-466-16486",
