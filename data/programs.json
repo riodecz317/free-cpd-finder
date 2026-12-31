@@ -1,21 +1,7 @@
 {
-"updated": "2026-12-30T09:51+08:00",
+"updated": "2026-12-31T09:41+08:00",
 "deepest": 10000,
 "programs": [
-{
-"no": "NRS-2009-014-13259",
-"title": ":   ENHANCEMENT TRAINING PROGRAM FOR THE NURSES in the selected INTENSIVE CARE UNITS",
-"provider": "Philippine General Hospital - Division of Nursing Education and Training (DNET), Nursing Services",
-"board": "Nursing",
-"units": 45.0,
-"hours": 960.0,
-"start": "2026-07-01",
-"end": "2026-12-30",
-"access": "In-House",
-"id": "%2bpFe%2b0gJjBbFdBOa9360%2fg%3d%3d",
-"venue": "Selected ICU's (MICU, SICU, CENICU)",
-"mode": "In Person"
-},
 {
 "no": "NRS-2009-014-14140",
 "title": "B.R.I.D.G.E. Program: A Comprehensive Transition Training Program for Newly-hired Nurses in UP-PGH",
@@ -2607,20 +2593,6 @@
 "mode": "In Person"
 },
 {
-"no": "PTR-2024-502-16629",
-"title": "2026 DIVISION TRAINING ON EARLY LANGUAGE LITERACY AND NUMERACY (ELLN) FOCUSED ON SCIENCE READING AND EARLY NUMERACY",
-"provider": "Department of Education-Division of Davao del Norte",
-"board": "Professional Teachers",
-"units": 10.0,
-"hours": 24.0,
-"start": "2026-12-28",
-"end": "2026-12-30",
-"access": "In-House",
-"id": "R5i5mG3qTk%2fI8fNkAkwY5A%3d%3d",
-"venue": "Queen of Apostles Seminary, Seminary Drive, Tagum City",
-"mode": "In Person"
-},
-{
 "no": "PTR-2024-692-16385",
 "title": "SO-HOTS (Strengthening Outcomes Through Higher Order Thinking Skills)",
 "provider": "DepEd-SDO Catanduanes",
@@ -2688,20 +2660,6 @@
 "access": "In-House",
 "id": "%2fy2p6JgQ3cvMqf9BqE8mJw%3d%3d",
 "venue": "Ruperto's Inland Resort, Binalonan, Pangasinan",
-"mode": "In Person"
-},
-{
-"no": "PTR-2024-497-16482",
-"title": "Technology-Enhanced Hands-On Activities for Instruction",
-"provider": "Department of Education - Schools Division of Northern Samar",
-"board": "Professional Teachers",
-"units": 8.0,
-"hours": 16.0,
-"start": "2026-12-29",
-"end": "2026-12-30",
-"access": "In-House",
-"id": "5SB%2bFQbuMZLgP96uDblVgg%3d%3d",
-"venue": "RLUNHS Multi-Purpose Hall, Brgy. Cervantes, Catarman Northern Samar",
 "mode": "In Person"
 },
 {
